@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fukuoka WebGIS — Transportation Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0f1a;--sidebar:#111827;--card:#1a2236;--border:#1e3a5f;
+  --cyan:#06b6d4;--blue:#3b82f6;--purple:#8b5cf6;--green:#10b981;
+  --yellow:#f59e0b;--red:#ef4444;--orange:#f97316;
+  --text:#e2e8f0;--muted:#64748b;--accent:#0ea5e9;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh}
+#map{position:absolute;inset:0;z-index:1}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.load-logo{font-size:2.5rem;font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.load-sub{color:var(--muted);font-size:.9rem;letter-spacing:.05em}
+.load-bar-wrap{width:320px;height:6px;background:#1e293b;border-radius:99px;overflow:hidden}
+.load-bar{height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:99px;width:0;transition:width .3s ease}
+.load-status{color:var(--muted);font-size:.8rem}
+
+/* SIDEBAR */
+#sidebar{position:absolute;left:0;top:0;bottom:0;width:320px;background:var(--sidebar);z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--border);transition:transform .3s ease}
+#sidebar.collapsed{transform:translateX(-320px)}
+#sidebar-header{padding:20px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(6,182,212,.1),rgba(59,130,246,.1))}
+.app-title{font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.app-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+#sidebar-body{flex:1;overflow-y:auto;padding:12px}
+#sidebar-body::-webkit-scrollbar{width:4px}
+#sidebar-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.stat-val{font-size:1.2rem;font-weight:700;color:var(--cyan)}
+.stat-lbl{font-size:.68rem;color:var(--muted);margin-top:2px}
+
+/* BASEMAP */
+.section{margin-bottom:12px}
+.section-title{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;padding:0 2px}
+.basemap-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bm-btn{background:var(--card);border:2px solid var(--border);border-radius:8px;padding:8px 4px;text-align:center;cursor:pointer;transition:all .2s;font-size:.7rem;color:var(--muted)}
+.bm-btn:hover{border-color:var(--cyan);color:var(--text)}
+.bm-btn.active{border-color:var(--cyan);background:rgba(6,182,212,.12);color:var(--cyan)}
+.bm-icon{font-size:1.2rem;display:block;margin-bottom:3px}
+
+/* LAYER GROUPS */
+.layer-group{background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.lg-header{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;user-select:none;transition:background .2s}
+.lg-header:hover{background:rgba(255,255,255,.03)}
+.lg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.lg-name{flex:1;font-size:.82rem;font-weight:500}
+.lg-count{font-size:.7rem;color:var(--muted);background:rgba(255,255,255,.06);padding:2px 7px;border-radius:99px}
+.lg-arrow{font-size:.7rem;color:var(--muted);transition:transform .2s}
+.lg-body{border-top:1px solid var(--border)}
+.layer-item{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;transition:background .15s}
+.layer-item:hover{background:rgba(255,255,255,.03)}
+.layer-item:last-child{border:none}
+
+/* TOGGLE SWITCH */
+.toggle{position:relative;width:34px;height:18px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#374151;border-radius:99px;transition:.2s;cursor:pointer}
+.toggle-slider:before{content:'';position:absolute;width:14px;height:14px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s}
+input:checked+.toggle-slider{background:var(--cyan)}
+input:checked+.toggle-slider:before{transform:translateX(16px)}
+.layer-color{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.layer-label{flex:1;font-size:.78rem}
+.layer-cnt{font-size:.68rem;color:var(--muted)}
+
+/* TOGGLE SIDEBAR BTN */
+#toggle-sb{position:absolute;left:320px;top:50%;transform:translateY(-50%);z-index:101;background:var(--sidebar);border:1px solid var(--border);border-left:none;padding:12px 6px;border-radius:0 8px 8px 0;cursor:pointer;color:var(--text);font-size:.8rem;transition:all .3s;line-height:1}
+#sidebar.collapsed~#toggle-sb{left:0}
+
+/* TOP BAR */
+#topbar{position:absolute;top:12px;right:12px;z-index:100;display:flex;gap:8px}
+.tb-btn{background:var(--sidebar);border:1px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;color:var(--text);font-size:.8rem;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:6px;transition:all .2s}
+.tb-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* INFO POPUP */
+.popup-content{font-family:'Inter',sans-serif;font-size:.8rem;min-width:180px;max-width:260px}
+.popup-title{font-weight:600;font-size:.88rem;margin-bottom:6px;color:#1e293b}
+.popup-row{display:flex;gap:6px;margin-bottom:3px;line-height:1.4}
+.popup-key{color:#64748b;min-width:80px}
+.popup-val{color:#1e293b;font-weight:500;word-break:break-word}
+
+/* LEGEND */
+#legend{position:absolute;bottom:30px;right:12px;z-index:100;background:var(--sidebar);border:1px solid var(--border);border-radius:12px;padding:14px;min-width:160px}
+.legend-title{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.legend-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.75rem}
+.legend-line{width:24px;height:4px;border-radius:2px;flex-shrink:0}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ZOOM CTRL override */
+.leaflet-control-zoom{border:1px solid var(--border) !important;border-radius:10px !important;overflow:hidden}
+.leaflet-control-zoom a{background:var(--sidebar) !important;color:var(--text) !important;border:none !important;width:34px !important;height:34px !important;line-height:34px !important}
+.leaflet-control-zoom a:hover{background:var(--card) !important;color:var(--cyan) !important}
+
+/* FEATURE COUNT BADGE */
+#feat-badge{position:absolute;bottom:30px;left:332px;z-index:100;background:var(--sidebar);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:.75rem;color:var(--muted);transition:left .3s}
+#sidebar.collapsed~#feat-badge{left:12px}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:12px}
+.search-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px 8px 34px;color:var(--text);font-size:.8rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--cyan)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="load-logo">🗾 Fukuoka WebGIS</div>
+  <div class="load-sub">Transportation & Infrastructure Network</div>
+  <div class="load-bar-wrap"><div class="load-bar" id="load-bar"></div></div>
+  <div class="load-status" id="load-status">Initializing map…</div>
+</div>
+
+<!-- MAP -->
+<div id="map"></div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div id="sidebar-header">
+    <div class="app-title">🗾 Fukuoka WebGIS</div>
+    <div class="app-sub">Transportation & Infrastructure Network · OSM Data</div>
+  </div>
+  <div id="sidebar-body">
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card"><div class="stat-val" id="s-total">—</div><div class="stat-lbl">Total Features</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-visible">—</div><div class="stat-lbl">Visible Features</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-roads">—</div><div class="stat-lbl">Road Segments</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-rail">—</div><div class="stat-lbl">Rail Features</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Basemap</div>
+      <div class="basemap-row">
+        <div class="bm-btn active" data-bm="dark" onclick="switchBasemap('dark',this)"><span class="bm-icon">🌃</span>Dark</div>
+        <div class="bm-btn" data-bm="osm" onclick="switchBasemap('osm',this)"><span class="bm-icon">🗺️</span>OSM</div>
+        <div class="bm-btn" data-bm="satellite" onclick="switchBasemap('satellite',this)"><span class="bm-icon">🛰️</span>Satellite</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Search Layer</div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="search-input" placeholder="Search feature name…" oninput="filterSearch(this.value)">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Layers</div>
+      <div id="layer-controls"></div>
+    </div>
+  </div>
+</div>
+<div id="toggle-sb" onclick="toggleSidebar()">◀</div>
+
+<!-- TOP BUTTONS -->
+<div id="topbar">
+  <button class="tb-btn" onclick="resetView()">🏠 Reset View</button>
+  <button class="tb-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+</div>
+
+<!-- LEGEND -->
+<div id="legend">
+  <div class="legend-title">Legend</div>
+  <div class="legend-row"><div class="legend-line" style="background:#ef4444"></div>Motorway</div>
+  <div class="legend-row"><div class="legend-line" style="background:#f97316"></div>Primary</div>
+  <div class="legend-row"><div class="legend-line" style="background:#f59e0b"></div>Secondary</div>
+  <div class="legend-row"><div class="legend-line" style="background:#3b82f6"></div>Residential</div>
+  <div class="legend-row"><div class="legend-line" style="background:#8b5cf6"></div>Footway/Path</div>
+  <div class="legend-row"><div class="legend-line" style="background:#06b6d4"></div>Railway Rail</div>
+  <div class="legend-row"><div class="legend-line" style="background:#10b981"></div>Subway</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#f59e0b"></div>Bus Stop</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#06b6d4"></div>Train Station</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#8b5cf6"></div>Ferry Terminal</div>
+</div>
+
+<!-- FEATURE COUNT -->
+<div id="feat-badge">Loading…</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
