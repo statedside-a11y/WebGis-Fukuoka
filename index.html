@@ -21,48 +21,61 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overf
 #map{position:absolute;inset:0;z-index:1}
 
 /* LOADING */
-#loading{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
-.load-logo{font-size:2.5rem;font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.load-sub{color:var(--muted);font-size:.9rem;letter-spacing:.05em}
-.load-bar-wrap{width:320px;height:6px;background:#1e293b;border-radius:99px;overflow:hidden}
-.load-bar{height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:99px;width:0;transition:width .3s ease}
-.load-status{color:var(--muted);font-size:.8rem}
+#loading{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;overflow:hidden}
+#loading::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.15) 0%,rgba(59,130,246,.08) 40%,transparent 70%);animation:loadPulse 3s ease-in-out infinite;top:50%;left:50%;transform:translate(-50%,-50%)}
+@keyframes loadPulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.6}50%{transform:translate(-50%,-50%) scale(1.3);opacity:1}}
+.load-logo{font-size:2.2rem;font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--blue),var(--purple));background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradShift 3s ease infinite;position:relative;z-index:1}
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.load-sub{color:var(--muted);font-size:.85rem;letter-spacing:.06em;position:relative;z-index:1}
+.load-bar-wrap{width:280px;height:5px;background:#1e293b;border-radius:99px;overflow:hidden;position:relative;z-index:1}
+.load-bar{height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--purple));background-size:200% 100%;border-radius:99px;width:0;transition:width .4s ease;animation:barShimmer 2s linear infinite}
+@keyframes barShimmer{0%{background-position:0% 0}100%{background-position:200% 0}}
+.load-status{color:var(--muted);font-size:.75rem;position:relative;z-index:1}
+.load-dots{display:flex;gap:6px;position:relative;z-index:1}
+.load-dots span{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:dotBounce .8s ease infinite}
+.load-dots span:nth-child(2){animation-delay:.15s}
+.load-dots span:nth-child(3){animation-delay:.3s}
+@keyframes dotBounce{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
 
 /* SIDEBAR */
-#sidebar{position:absolute;left:0;top:0;bottom:0;width:320px;background:var(--sidebar);z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--border);transition:transform .3s ease}
-#sidebar.collapsed{transform:translateX(-320px)}
-#sidebar-header{padding:20px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(6,182,212,.1),rgba(59,130,246,.1))}
-.app-title{font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.app-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
-#sidebar-body{flex:1;overflow-y:auto;padding:12px}
+#sidebar{position:absolute;left:0;top:0;bottom:0;width:300px;background:var(--sidebar);z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--border);transition:transform .3s ease}
+#sidebar.collapsed{transform:translateX(-300px)}
+#sidebar-header{padding:14px 16px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(6,182,212,.1),rgba(59,130,246,.1))}
+.app-title{font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.app-sub{font-size:.68rem;color:var(--muted);margin-top:2px}
+#sidebar-body{flex:1;overflow-y:auto;padding:10px}
 #sidebar-body::-webkit-scrollbar{width:4px}
 #sidebar-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
 
 /* STATS ROW */
-.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
-.stat-val{font-size:1.2rem;font-weight:700;color:var(--cyan)}
-.stat-lbl{font-size:.68rem;color:var(--muted);margin-top:2px}
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;transition:all .25s ease;cursor:default}
+.stat-card:hover{border-color:rgba(6,182,212,.4);transform:translateY(-2px);box-shadow:0 4px 16px rgba(6,182,212,.1)}
+.stat-val{font-size:1rem;font-weight:700;color:var(--cyan)}
+.stat-lbl{font-size:.62rem;color:var(--muted);margin-top:1px}
 
 /* BASEMAP */
-.section{margin-bottom:12px}
-.section-title{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;padding:0 2px}
-.basemap-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.bm-btn{background:var(--card);border:2px solid var(--border);border-radius:8px;padding:8px 4px;text-align:center;cursor:pointer;transition:all .2s;font-size:.7rem;color:var(--muted)}
+.section{margin-bottom:10px}
+.section-title{font-size:.65rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;padding:0 2px}
+.basemap-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.bm-btn{background:var(--card);border:2px solid var(--border);border-radius:8px;padding:6px 4px;text-align:center;cursor:pointer;transition:all .2s;font-size:.68rem;color:var(--muted)}
 .bm-btn:hover{border-color:var(--cyan);color:var(--text)}
 .bm-btn.active{border-color:var(--cyan);background:rgba(6,182,212,.12);color:var(--cyan)}
-.bm-icon{font-size:1.2rem;display:block;margin-bottom:3px}
+.bm-icon{font-size:1rem;display:block;margin-bottom:2px}
 
 /* LAYER GROUPS */
-.layer-group{background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden}
-.lg-header{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;user-select:none;transition:background .2s}
+.layer-group{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;overflow:hidden}
+.lg-header{display:flex;align-items:center;gap:6px;padding:8px 10px;cursor:pointer;user-select:none;transition:background .2s}
 .lg-header:hover{background:rgba(255,255,255,.03)}
-.lg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-.lg-name{flex:1;font-size:.82rem;font-weight:500}
-.lg-count{font-size:.7rem;color:var(--muted);background:rgba(255,255,255,.06);padding:2px 7px;border-radius:99px}
-.lg-arrow{font-size:.7rem;color:var(--muted);transition:transform .2s}
+.lg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.lg-name{flex:1;font-size:.76rem;font-weight:500}
+.lg-count{font-size:.65rem;color:var(--muted);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:99px}
+.lg-toggle-all{background:none;border:1px solid var(--border);border-radius:4px;color:var(--muted);font-size:.58rem;padding:2px 6px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;text-transform:uppercase;letter-spacing:.04em;flex-shrink:0}
+.lg-toggle-all:hover{border-color:var(--cyan);color:var(--cyan)}
+.lg-toggle-all.all-off{border-color:var(--red);color:var(--red)}
+.lg-arrow{font-size:.65rem;color:var(--muted);transition:transform .2s}
 .lg-body{border-top:1px solid var(--border)}
-.layer-item{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;transition:background .15s}
+.layer-item{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;transition:background .15s}
 .layer-item:hover{background:rgba(255,255,255,.03)}
 .layer-item:last-child{border:none}
 
@@ -78,13 +91,14 @@ input:checked+.toggle-slider:before{transform:translateX(16px)}
 .layer-cnt{font-size:.68rem;color:var(--muted)}
 
 /* TOGGLE SIDEBAR BTN */
-#toggle-sb{position:absolute;left:320px;top:50%;transform:translateY(-50%);z-index:101;background:var(--sidebar);border:1px solid var(--border);border-left:none;padding:12px 6px;border-radius:0 8px 8px 0;cursor:pointer;color:var(--text);font-size:.8rem;transition:all .3s;line-height:1}
+#toggle-sb{position:absolute;left:300px;top:50%;transform:translateY(-50%);z-index:101;background:var(--sidebar);border:1px solid var(--border);border-left:none;padding:12px 6px;border-radius:0 8px 8px 0;cursor:pointer;color:var(--text);font-size:.8rem;transition:all .3s;line-height:1}
 #sidebar.collapsed~#toggle-sb{left:0}
 
 /* TOP BAR */
-#topbar{position:absolute;top:12px;right:12px;z-index:100;display:flex;gap:8px}
-.tb-btn{background:var(--sidebar);border:1px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;color:var(--text);font-size:.8rem;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:6px;transition:all .2s}
-.tb-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+#topbar{position:absolute;top:12px;right:12px;z-index:100;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:580px}
+.tb-btn{background:var(--sidebar);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--text);font-size:.7rem;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:4px;transition:all .2s;white-space:nowrap}
+.tb-btn:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-1px);box-shadow:0 3px 12px rgba(6,182,212,.15)}
+.tb-btn:active{transform:translateY(0);box-shadow:none}
 
 /* INFO POPUP */
 .popup-content{font-family:'Inter',sans-serif;font-size:.8rem;min-width:180px;max-width:260px}
@@ -94,11 +108,17 @@ input:checked+.toggle-slider:before{transform:translateX(16px)}
 .popup-val{color:#1e293b;font-weight:500;word-break:break-word}
 
 /* LEGEND */
-#legend{position:absolute;bottom:30px;right:12px;z-index:100;background:var(--sidebar);border:1px solid var(--border);border-radius:12px;padding:14px;min-width:160px}
-.legend-title{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
-.legend-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.75rem}
-.legend-line{width:24px;height:4px;border-radius:2px;flex-shrink:0}
-.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+#legend{position:absolute;bottom:30px;right:12px;z-index:100;background:var(--sidebar);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:140px;transition:all .3s ease}
+#legend.collapsed .legend-body{display:none}
+#legend.collapsed{padding:8px 12px}
+.legend-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:6px}
+.legend-title{font-size:.68rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0}
+.legend-collapse-btn{background:none;border:none;color:var(--muted);font-size:.7rem;cursor:pointer;padding:0;transition:color .2s}
+.legend-collapse-btn:hover{color:var(--text)}
+.legend-body{}
+.legend-row{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:.7rem}
+.legend-line{width:20px;height:3px;border-radius:2px;flex-shrink:0}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 
 /* ZOOM CTRL override */
 .leaflet-control-zoom{border:1px solid var(--border) !important;border-radius:10px !important;overflow:hidden}
@@ -106,7 +126,7 @@ input:checked+.toggle-slider:before{transform:translateX(16px)}
 .leaflet-control-zoom a:hover{background:var(--card) !important;color:var(--cyan) !important}
 
 /* FEATURE COUNT BADGE */
-#feat-badge{position:absolute;bottom:30px;left:332px;z-index:100;background:var(--sidebar);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:.75rem;color:var(--muted);transition:left .3s}
+#feat-badge{position:absolute;bottom:30px;left:312px;z-index:100;background:var(--sidebar);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:.72rem;color:var(--muted);transition:left .3s}
 #sidebar.collapsed~#feat-badge{left:12px}
 
 /* SEARCH */
@@ -114,6 +134,166 @@ input:checked+.toggle-slider:before{transform:translateX(16px)}
 .search-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px 8px 34px;color:var(--text);font-size:.8rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s}
 .search-input:focus{border-color:var(--cyan)}
 .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem}
+
+/* ACTIVE BUTTON */
+.tb-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(6,182,212,.12)}
+
+/* MEASURE BADGE */
+#measure-badge{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:500;background:rgba(11,15,26,.9);backdrop-filter:blur(14px);border:1px solid var(--cyan);border-radius:99px;padding:8px 18px;font-size:.8rem;color:var(--cyan);display:none;align-items:center;gap:10px;white-space:nowrap;box-shadow:0 4px 28px rgba(6,182,212,.25);animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+#measure-badge button{background:none;border:1px solid rgba(6,182,212,.4);border-radius:99px;color:var(--cyan);padding:2px 10px;font-size:.7rem;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+#measure-badge button:hover{background:rgba(6,182,212,.15)}
+
+/* ANALYTICS PANEL */
+#analytics-panel{position:absolute;right:0;top:0;bottom:0;width:290px;background:var(--sidebar);border-left:1px solid var(--border);z-index:99;transform:translateX(290px);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+#analytics-panel.open{transform:translateX(0)}
+#an-header{padding:16px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(6,182,212,.08),rgba(139,92,246,.08));display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.an-title-main{font-size:.9rem;font-weight:700;color:var(--cyan)}
+.an-close-btn{cursor:pointer;color:var(--muted);font-size:1rem;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:all .2s}
+.an-close-btn:hover{background:rgba(255,255,255,.06);color:var(--text)}
+#an-body{flex:1;overflow-y:auto;padding:14px}
+#an-body::-webkit-scrollbar{width:4px}
+#an-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.an-section{margin-bottom:20px}
+.an-section-title{font-size:.68rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.05)}
+.an-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.an-stat-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center}
+.an-stat-val{font-size:1.1rem;font-weight:700;color:var(--cyan)}
+.an-stat-lbl{font-size:.65rem;color:var(--muted);margin-top:2px}
+.an-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.an-label{width:90px;flex-shrink:0;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem}
+.an-bar-wrap{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+.an-bar{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.an-count{width:50px;text-align:right;color:var(--muted);flex-shrink:0;font-size:.68rem}
+
+/* COORDINATE BAR */
+#coord-bar{position:absolute;bottom:0;left:300px;right:0;z-index:100;height:26px;background:rgba(17,24,39,.92);backdrop-filter:blur(8px);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:16px;font-size:.7rem;color:var(--muted);transition:left .3s}
+#sidebar.collapsed~#coord-bar{left:0}
+.coord-item{display:flex;align-items:center;gap:4px}
+.coord-label{color:var(--muted);font-weight:500}
+.coord-val{color:var(--cyan);font-family:'Courier New',monospace;font-size:.72rem;letter-spacing:.02em}
+#coord-bar .coord-copy{background:none;border:1px solid var(--border);border-radius:4px;color:var(--muted);font-size:.6rem;padding:1px 6px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;margin-left:auto}
+#coord-bar .coord-copy:hover{border-color:var(--cyan);color:var(--cyan)}
+.coord-zoom{color:var(--muted)}
+
+/* TOAST */
+#copy-toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(20px);z-index:9000;background:rgba(16,185,129,.9);color:#fff;padding:6px 18px;border-radius:99px;font-size:.75rem;font-weight:500;opacity:0;transition:all .3s ease;pointer-events:none}
+#copy-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* SPATIAL QUERY PANEL */
+#sq-panel{position:absolute;right:0;top:0;bottom:0;width:320px;background:var(--sidebar);border-left:1px solid var(--border);z-index:99;transform:translateX(320px);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+#sq-panel.open{transform:translateX(0)}
+#sq-header{padding:14px 16px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(6,182,212,.08));flex-shrink:0}
+.sq-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sq-title{font-size:.88rem;font-weight:700;color:var(--purple)}
+.sq-close{cursor:pointer;color:var(--muted);font-size:1rem;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:all .2s}
+.sq-close:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.sq-controls{display:flex;flex-direction:column;gap:8px}
+.sq-radius-row{display:flex;align-items:center;gap:8px}
+.sq-radius-label{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.sq-radius-slider{flex:1;-webkit-appearance:none;appearance:none;height:4px;background:var(--border);border-radius:99px;outline:none;cursor:pointer}
+.sq-radius-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:var(--purple);border:2px solid rgba(255,255,255,.3);cursor:pointer}
+.sq-radius-val{font-size:.72rem;color:var(--purple);font-weight:600;min-width:42px;text-align:right;font-family:'Courier New',monospace}
+.sq-hint{font-size:.62rem;color:var(--muted);line-height:1.4}
+.sq-stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:10px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.sq-stat{text-align:center}
+.sq-stat-v{font-size:.95rem;font-weight:700;color:var(--purple)}
+.sq-stat-l{font-size:.58rem;color:var(--muted);margin-top:1px}
+#sq-body{flex:1;overflow-y:auto;padding:10px 14px}
+#sq-body::-webkit-scrollbar{width:4px}
+#sq-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.sq-group{margin-bottom:12px}
+.sq-group-title{font-size:.65rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,.04);display:flex;align-items:center;gap:6px}
+.sq-group-count{background:rgba(139,92,246,.15);color:var(--purple);padding:1px 6px;border-radius:99px;font-size:.6rem;font-weight:600}
+.sq-result{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:all .15s;margin-bottom:2px}
+.sq-result:hover{background:rgba(139,92,246,.08)}
+.sq-result-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;flex-shrink:0}
+.sq-result-info{flex:1;min-width:0}
+.sq-result-name{font-size:.72rem;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq-result-type{font-size:.6rem;color:var(--muted)}
+.sq-result-dist{font-size:.65rem;color:var(--purple);font-weight:600;flex-shrink:0;font-family:'Courier New',monospace}
+.sq-empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:.78rem}
+.sq-badge{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:500;background:rgba(11,15,26,.9);backdrop-filter:blur(14px);border:1px solid var(--purple);border-radius:99px;padding:8px 18px;font-size:.8rem;color:var(--purple);display:none;align-items:center;gap:10px;white-space:nowrap;box-shadow:0 4px 28px rgba(139,92,246,.25);animation:fadeUp .3s ease}
+.sq-badge button{background:none;border:1px solid rgba(139,92,246,.4);border-radius:99px;color:var(--purple);padding:2px 10px;font-size:.7rem;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.sq-badge button:hover{background:rgba(139,92,246,.15)}
+
+/* HEATMAP TOGGLE */
+.tb-btn.heat-active{border-color:var(--orange);color:var(--orange);background:rgba(249,115,22,.12)}
+
+/* ACCESSIBILITY INDEX MODAL */
+#acc-modal{position:fixed;inset:0;z-index:8000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+#acc-modal.open{display:flex}
+#acc-card{background:var(--sidebar);border:1px solid var(--border);border-radius:16px;width:380px;max-width:92vw;max-height:90vh;overflow:hidden;animation:modalIn .35s cubic-bezier(.4,0,.2,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+#acc-card-header{padding:18px 20px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(6,182,212,.08))}
+.acc-title{font-size:1rem;font-weight:700;color:var(--green);margin-bottom:2px}
+.acc-subtitle{font-size:.68rem;color:var(--muted)}
+#acc-card-body{padding:20px;overflow-y:auto;max-height:70vh}
+
+/* SCORE RING */
+.score-ring-wrap{display:flex;align-items:center;justify-content:center;margin-bottom:18px;gap:24px}
+.score-ring{position:relative;width:120px;height:120px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-bg{fill:none;stroke:var(--border);stroke-width:8}
+.score-ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1),stroke 1s ease}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-number{font-size:2rem;font-weight:800;line-height:1}
+.score-max{font-size:.6rem;color:var(--muted);margin-top:2px}
+.score-grade{font-size:.85rem;font-weight:700;margin-top:2px}
+.score-meta{text-align:center}
+.score-label-big{font-size:.88rem;font-weight:600;color:var(--text);margin-bottom:4px}
+.score-desc{font-size:.65rem;color:var(--muted);line-height:1.5;max-width:180px}
+
+/* FACTOR BARS */
+.acc-factors{margin-bottom:16px}
+.acc-factor-title{font-size:.65rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,.04)}
+.acc-factor{margin-bottom:10px}
+.acc-f-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.acc-f-name{font-size:.72rem;color:var(--text);font-weight:500;display:flex;align-items:center;gap:5px}
+.acc-f-score{font-size:.7rem;font-weight:700;font-family:'Courier New',monospace}
+.acc-f-bar-bg{height:6px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+.acc-f-bar{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.acc-f-detail{font-size:.6rem;color:var(--muted);margin-top:3px}
+
+/* ACC FOOTER */
+.acc-footer{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--border)}
+.acc-btn{padding:6px 16px;border-radius:8px;font-size:.72rem;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;font-weight:500}
+.acc-btn-close{background:var(--card);border:1px solid var(--border);color:var(--text)}
+.acc-btn-close:hover{border-color:var(--cyan);color:var(--cyan)}
+.acc-btn-export{background:linear-gradient(135deg,var(--green),var(--cyan));border:none;color:#fff}
+.acc-btn-export:hover{opacity:.9}
+
+/* ONBOARDING TOUR */
+#tour-overlay{position:fixed;inset:0;z-index:10000;display:none;pointer-events:none}
+#tour-overlay.active{display:block}
+#tour-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.65);pointer-events:auto}
+#tour-spotlight{position:absolute;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.65);pointer-events:none;transition:all .5s cubic-bezier(.4,0,.2,1);z-index:1}
+#tour-spotlight::after{content:'';position:absolute;inset:-4px;border-radius:14px;border:2px solid var(--cyan);animation:spotPulse 2s ease infinite}
+@keyframes spotPulse{0%,100%{opacity:.5;box-shadow:0 0 12px rgba(6,182,212,.2)}50%{opacity:1;box-shadow:0 0 24px rgba(6,182,212,.4)}}
+#tour-tooltip{position:absolute;z-index:2;width:300px;background:var(--sidebar);border:1px solid var(--border);border-radius:14px;padding:20px;pointer-events:auto;animation:tooltipIn .4s cubic-bezier(.4,0,.2,1);box-shadow:0 12px 48px rgba(0,0,0,.5)}
+@keyframes tooltipIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.tour-step-badge{display:inline-block;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#fff;font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-bottom:8px}
+.tour-title{font-size:.92rem;font-weight:700;color:var(--text);margin-bottom:6px}
+.tour-desc{font-size:.72rem;color:var(--muted);line-height:1.6;margin-bottom:14px}
+.tour-actions{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tour-dots{display:flex;gap:4px}
+.tour-dot{width:6px;height:6px;border-radius:50%;background:var(--border);transition:all .3s}
+.tour-dot.active{background:var(--cyan);transform:scale(1.3)}
+.tour-btns{display:flex;gap:6px}
+.tour-btn{padding:5px 14px;border-radius:8px;font-size:.7rem;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;font-weight:500;border:none}
+.tour-btn-skip{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.tour-btn-skip:hover{color:var(--text);border-color:var(--text)}
+.tour-btn-next{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#fff}
+.tour-btn-next:hover{opacity:.9;transform:translateY(-1px)}
+.tour-btn-prev{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.tour-btn-prev:hover{border-color:var(--cyan)}
+
+/* HELP BUTTON */
+.tb-btn.help-btn{border-color:rgba(6,182,212,.3);color:var(--cyan)}
+
+/* LANG TOGGLE */
+.lang-flag{font-size:.85rem;line-height:1}
+.tb-btn.lang-btn{gap:3px}
 </style>
 </head>
 <body>
@@ -122,6 +302,7 @@ input:checked+.toggle-slider:before{transform:translateX(16px)}
 <div id="loading">
   <div class="load-logo">🗾 Fukuoka WebGIS</div>
   <div class="load-sub">Transportation & Infrastructure Network</div>
+  <div class="load-dots"><span></span><span></span><span></span></div>
   <div class="load-bar-wrap"><div class="load-bar" id="load-bar"></div></div>
   <div class="load-status" id="load-status">Initializing map…</div>
 </div>
@@ -133,35 +314,35 @@ input:checked+.toggle-slider:before{transform:translateX(16px)}
 <div id="sidebar">
   <div id="sidebar-header">
     <div class="app-title">🗾 Fukuoka WebGIS</div>
-    <div class="app-sub">Transportation & Infrastructure Network · OSM Data</div>
+    <div class="app-sub" data-i18n="app_sub">Transportation & Infrastructure Network · OSM Data</div>
   </div>
   <div id="sidebar-body">
     <div class="stats-row" id="stats-row">
-      <div class="stat-card"><div class="stat-val" id="s-total">—</div><div class="stat-lbl">Total Features</div></div>
-      <div class="stat-card"><div class="stat-val" id="s-visible">—</div><div class="stat-lbl">Visible Features</div></div>
-      <div class="stat-card"><div class="stat-val" id="s-roads">—</div><div class="stat-lbl">Road Segments</div></div>
-      <div class="stat-card"><div class="stat-val" id="s-rail">—</div><div class="stat-lbl">Rail Features</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-total">—</div><div class="stat-lbl" data-i18n="stat_total">Total Features</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-visible">—</div><div class="stat-lbl" data-i18n="stat_visible">Visible Features</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-roads">—</div><div class="stat-lbl" data-i18n="stat_roads">Road Segments</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-rail">—</div><div class="stat-lbl" data-i18n="stat_rail">Rail Features</div></div>
     </div>
 
     <div class="section">
-      <div class="section-title">Basemap</div>
+      <div class="section-title" data-i18n="sec_basemap">Basemap</div>
       <div class="basemap-row">
-        <div class="bm-btn active" data-bm="dark" onclick="switchBasemap('dark',this)"><span class="bm-icon">🌃</span>Dark</div>
-        <div class="bm-btn" data-bm="osm" onclick="switchBasemap('osm',this)"><span class="bm-icon">🗺️</span>OSM</div>
-        <div class="bm-btn" data-bm="satellite" onclick="switchBasemap('satellite',this)"><span class="bm-icon">🛰️</span>Satellite</div>
+        <div class="bm-btn active" data-bm="dark" onclick="switchBasemap('dark',this)"><span class="bm-icon">🌃</span><span data-i18n="bm_dark">Dark</span></div>
+        <div class="bm-btn" data-bm="osm" onclick="switchBasemap('osm',this)"><span class="bm-icon">🗺️</span><span data-i18n="bm_osm">OSM</span></div>
+        <div class="bm-btn" data-bm="satellite" onclick="switchBasemap('satellite',this)"><span class="bm-icon">🛰️</span><span data-i18n="bm_sat">Satellite</span></div>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title">Search Layer</div>
+      <div class="section-title" data-i18n="sec_search">Search Layer</div>
       <div class="search-wrap">
         <span class="search-icon">🔍</span>
-        <input class="search-input" id="search-input" placeholder="Search feature name…" oninput="filterSearch(this.value)">
+        <input class="search-input" id="search-input" data-i18n-placeholder="search_ph" placeholder="Search feature name…" oninput="filterSearch(this.value)">
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title">Layers</div>
+      <div class="section-title" data-i18n="sec_layers">Layers</div>
       <div id="layer-controls"></div>
     </div>
   </div>
@@ -170,30 +351,383 @@ input:checked+.toggle-slider:before{transform:translateX(16px)}
 
 <!-- TOP BUTTONS -->
 <div id="topbar">
-  <button class="tb-btn" onclick="resetView()">🏠 Reset View</button>
-  <button class="tb-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+  <button class="tb-btn" onclick="resetView()">🏠 Reset</button>
+  <button class="tb-btn" onclick="toggleFullscreen()">⛶ Full</button>
+  <button class="tb-btn" id="btn-measure" onclick="toggleMeasure()"><span data-i18n="btn_measure">📏 Measure</span></button>
+  <button class="tb-btn" id="btn-analytics" onclick="toggleAnalytics()"><span data-i18n="btn_analytics">📊 Analytics</span></button>
+  <button class="tb-btn" id="btn-spatial" onclick="toggleSpatialQuery()"><span data-i18n="btn_spatial">🔍 Spatial</span></button>
+  <button class="tb-btn" id="btn-heatmap" onclick="toggleHeatmap()"><span data-i18n="btn_heatmap">🔥 Heatmap</span></button>
+  <button class="tb-btn" id="btn-access" onclick="toggleAccessTool()"><span data-i18n="btn_access">♿ Accessibility</span></button>
+  <button class="tb-btn lang-btn" id="btn-lang" onclick="toggleLang()" title="Switch Language"><span class="lang-flag" id="lang-flag">🇯🇵</span><span id="lang-label">JP</span></button>
+  <button class="tb-btn help-btn" onclick="startTour()" title="Feature Tour">❓</button>
+</div>
+
+<!-- MEASURE BADGE -->
+<div id="measure-badge">
+  <span id="measure-text">📏 Click on the map to add points</span>
+  <button onclick="clearMeasure()">Clear</button>
+</div>
+
+<!-- ANALYTICS PANEL -->
+<div id="analytics-panel">
+  <div id="an-header">
+    <div class="an-title-main" data-i18n="an_title">📊 Data Analytics</div>
+    <div class="an-close-btn" onclick="toggleAnalytics()">✕</div>
+  </div>
+  <div id="an-body">
+    <div style="color:var(--muted);font-size:.8rem;text-align:center;padding:30px 0" data-i18n="loading">Loading…</div>
+  </div>
+</div>
+
+<!-- SPATIAL QUERY PANEL -->
+<div id="sq-panel">
+  <div id="sq-header">
+    <div class="sq-title-row">
+      <div class="sq-title">🔍 Spatial Query</div>
+      <div class="sq-close" onclick="toggleSpatialQuery()">✕</div>
+    </div>
+    <div class="sq-controls">
+      <div class="sq-radius-row">
+        <span class="sq-radius-label">Radius</span>
+        <input type="range" class="sq-radius-slider" id="sq-radius" min="100" max="5000" step="100" value="500" oninput="updateSqRadius(this.value)">
+        <span class="sq-radius-val" id="sq-radius-val">500m</span>
+      </div>
+      <div class="sq-hint" data-i18n="sq_hint">💡 Click anywhere on the map to query nearby features within the radius.</div>
+    </div>
+  </div>
+  <div class="sq-stats-row" id="sq-stats" style="display:none">
+    <div class="sq-stat"><div class="sq-stat-v" id="sq-total">0</div><div class="sq-stat-l">Found</div></div>
+    <div class="sq-stat"><div class="sq-stat-v" id="sq-nearest">—</div><div class="sq-stat-l">Nearest</div></div>
+    <div class="sq-stat"><div class="sq-stat-v" id="sq-types">0</div><div class="sq-stat-l">Types</div></div>
+  </div>
+  <div id="sq-body">
+    <div class="sq-empty">👆 Click on the map to start a spatial query</div>
+  </div>
+</div>
+
+<!-- SPATIAL QUERY BADGE -->
+<div class="sq-badge" id="sq-badge">
+  <span id="sq-badge-text">🔍 Click on the map to query</span>
+  <button onclick="clearSpatialQuery()">Clear</button>
 </div>
 
 <!-- LEGEND -->
 <div id="legend">
-  <div class="legend-title">Legend</div>
-  <div class="legend-row"><div class="legend-line" style="background:#ef4444"></div>Motorway</div>
-  <div class="legend-row"><div class="legend-line" style="background:#f97316"></div>Primary</div>
-  <div class="legend-row"><div class="legend-line" style="background:#f59e0b"></div>Secondary</div>
-  <div class="legend-row"><div class="legend-line" style="background:#3b82f6"></div>Residential</div>
-  <div class="legend-row"><div class="legend-line" style="background:#8b5cf6"></div>Footway/Path</div>
-  <div class="legend-row"><div class="legend-line" style="background:#06b6d4"></div>Railway Rail</div>
-  <div class="legend-row"><div class="legend-line" style="background:#10b981"></div>Subway</div>
-  <div class="legend-row"><div class="legend-dot" style="background:#f59e0b"></div>Bus Stop</div>
-  <div class="legend-row"><div class="legend-dot" style="background:#06b6d4"></div>Train Station</div>
-  <div class="legend-row"><div class="legend-dot" style="background:#8b5cf6"></div>Ferry Terminal</div>
+  <div class="legend-header" onclick="document.getElementById('legend').classList.toggle('collapsed')">
+    <div class="legend-title" data-i18n="legend_title">Legend</div>
+    <button class="legend-collapse-btn">▾</button>
+  </div>
+  <div class="legend-body">
+    <div class="legend-row"><div class="legend-line" style="background:#ef4444"></div><span data-i18n="leg_motorway">Motorway</span></div>
+    <div class="legend-row"><div class="legend-line" style="background:#f97316"></div><span data-i18n="leg_primary">Primary</span></div>
+    <div class="legend-row"><div class="legend-line" style="background:#f59e0b"></div><span data-i18n="leg_secondary">Secondary</span></div>
+    <div class="legend-row"><div class="legend-line" style="background:#3b82f6"></div><span data-i18n="leg_residential">Residential</span></div>
+    <div class="legend-row"><div class="legend-line" style="background:#8b5cf6"></div><span data-i18n="leg_footway">Footway/Path</span></div>
+    <div class="legend-row"><div class="legend-line" style="background:#06b6d4"></div><span data-i18n="leg_rail">Railway Rail</span></div>
+    <div class="legend-row"><div class="legend-line" style="background:#10b981"></div><span data-i18n="leg_subway">Subway</span></div>
+    <div class="legend-row"><div class="legend-dot" style="background:#f59e0b"></div><span data-i18n="leg_bus">Bus Stop</span></div>
+    <div class="legend-row"><div class="legend-dot" style="background:#06b6d4"></div><span data-i18n="leg_station">Train Station</span></div>
+    <div class="legend-row"><div class="legend-dot" style="background:#8b5cf6"></div><span data-i18n="leg_ferry">Ferry Terminal</span></div>
+  </div>
 </div>
 
 <!-- FEATURE COUNT -->
 <div id="feat-badge">Loading…</div>
 
+<!-- COORDINATE BAR -->
+<div id="coord-bar">
+  <div class="coord-item"><span class="coord-label">Lat</span><span class="coord-val" id="coord-lat">—</span></div>
+  <div class="coord-item"><span class="coord-label">Lng</span><span class="coord-val" id="coord-lng">—</span></div>
+  <div class="coord-item"><span class="coord-label">Z</span><span class="coord-val coord-zoom" id="coord-zoom">—</span></div>
+  <button class="coord-copy" onclick="copyCoords()" title="Copy coordinates">📋 Copy</button>
+</div>
+
+<!-- TOAST -->
+<div id="copy-toast">✓ Copied to clipboard!</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="app.js"></script>
+
+<!-- ACCESSIBILITY MODAL -->
+<div id="acc-modal" onclick="if(event.target===this)closeAccModal()">
+  <div id="acc-card">
+    <div id="acc-card-header">
+      <div class="acc-title">♿ Transit Accessibility Index</div>
+      <div class="acc-subtitle" id="acc-location">Click on the map to analyze...</div>
+    </div>
+    <div id="acc-card-body">
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle class="score-ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="score-ring-fill" id="acc-ring" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+          </svg>
+          <div class="score-center">
+            <div class="score-number" id="acc-score-num">0</div>
+            <div class="score-max">/ 100</div>
+            <div class="score-grade" id="acc-grade">—</div>
+          </div>
+        </div>
+        <div class="score-meta">
+          <div class="score-label-big" id="acc-verdict">Analyzing...</div>
+          <div class="score-desc" id="acc-desc">Click a point on the map to calculate transit accessibility score.</div>
+        </div>
+      </div>
+      <div class="acc-factors" id="acc-factors"></div>
+    </div>
+    <div class="acc-footer">
+      <button class="acc-btn acc-btn-export" onclick="exportAccReport()">📄 Export Report</button>
+      <button class="acc-btn acc-btn-close" onclick="closeAccModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING TOUR -->
+<div id="tour-overlay">
+  <div id="tour-backdrop"></div>
+  <div id="tour-spotlight"></div>
+  <div id="tour-tooltip">
+    <div class="tour-step-badge" id="tour-step-badge">Step 1 of 8</div>
+    <div class="tour-title" id="tour-title">Welcome</div>
+    <div class="tour-desc" id="tour-desc">Description</div>
+    <div class="tour-actions">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div class="tour-btns">
+        <button class="tour-btn tour-btn-skip" id="tour-skip" onclick="endTour()">Skip</button>
+        <button class="tour-btn tour-btn-prev" id="tour-prev" onclick="tourPrev()">← Back</button>
+        <button class="tour-btn tour-btn-next" id="tour-next" onclick="tourNext()">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== ONBOARDING TOUR =====================
+const TOUR_STEPS = [
+  {
+    target: '#sidebar-header',
+    title: '🗾 Welcome to Fukuoka WebGIS',
+    desc: 'This is your command center for exploring Fukuoka\'s transportation network. The sidebar contains all controls, stats, and layer toggles.',
+    pos: 'right'
+  },
+  {
+    target: '.stats-row',
+    title: '📊 Live Statistics',
+    desc: 'Real-time stats showing total features, visible features, road segments, and rail features. These update as you toggle layers.',
+    pos: 'right'
+  },
+  {
+    target: '.basemap-row',
+    title: '🌍 Basemap Switcher',
+    desc: 'Switch between Dark, OSM, and Satellite basemaps. Each provides a different perspective for your analysis.',
+    pos: 'right'
+  },
+  {
+    target: '#layer-controls',
+    title: '🗂️ Layer Controls',
+    desc: 'Toggle individual layers or entire groups on/off. Use the "All" button on each group header to toggle all layers at once.',
+    pos: 'right'
+  },
+  {
+    target: '#btn-measure',
+    title: '📏 Measure Tool',
+    desc: 'Click points on the map to measure distances using the Haversine formula. Shows total distance in meters or kilometers.',
+    pos: 'bottom'
+  },
+  {
+    target: '#btn-spatial',
+    title: '🔍 Spatial Query',
+    desc: 'Click any point and set a radius to find all features nearby. Results are grouped by type with exact distances.',
+    pos: 'bottom'
+  },
+  {
+    target: '#btn-heatmap',
+    title: '🔥 Heatmap Layer',
+    desc: 'Toggle a density heatmap showing transit infrastructure concentration. Stations and bus stops are weighted higher.',
+    pos: 'bottom'
+  },
+  {
+    target: '#btn-access',
+    title: '♿ Accessibility Index',
+    desc: 'Click any point to calculate a Transit Accessibility Score (0-100) based on 5 factors: rail proximity, bus density, road network, walkability, and mode diversity. You can export the report!',
+    pos: 'bottom'
+  }
+];
+
+let tourStep = 0;
+let tourActive = false;
+
+function startTour() {
+  tourStep = 0;
+  tourActive = true;
+  document.getElementById('tour-overlay').classList.add('active');
+  // Build dots
+  const dotsEl = document.getElementById('tour-dots');
+  dotsEl.innerHTML = TOUR_STEPS.map((_, i) => `<div class="tour-dot${i===0?' active':''}"></div>`).join('');
+  showTourStep();
+}
+
+function endTour() {
+  tourActive = false;
+  document.getElementById('tour-overlay').classList.remove('active');
+  localStorage.setItem('fukuoka_tour_done', '1');
+}
+
+function tourNext() {
+  if (tourStep < TOUR_STEPS.length - 1) { tourStep++; showTourStep(); }
+  else endTour();
+}
+
+function tourPrev() {
+  if (tourStep > 0) { tourStep--; showTourStep(); }
+}
+
+function showTourStep() {
+  const step = TOUR_STEPS[tourStep];
+  const el = document.querySelector(step.target);
+  if (!el) { tourNext(); return; }
+
+  // Update badge
+  document.getElementById('tour-step-badge').textContent = `Step ${tourStep+1} of ${TOUR_STEPS.length}`;
+  document.getElementById('tour-title').textContent = step.title;
+  document.getElementById('tour-desc').textContent = step.desc;
+
+  // Dots
+  document.querySelectorAll('.tour-dot').forEach((d, i) => d.classList.toggle('active', i === tourStep));
+
+  // Prev/Next buttons
+  document.getElementById('tour-prev').style.display = tourStep === 0 ? 'none' : '';
+  document.getElementById('tour-next').textContent = tourStep === TOUR_STEPS.length - 1 ? 'Finish ✓' : 'Next →';
+  document.getElementById('tour-skip').style.display = tourStep === TOUR_STEPS.length - 1 ? 'none' : '';
+
+  // Position spotlight
+  const rect = el.getBoundingClientRect();
+  const pad = 8;
+  const spot = document.getElementById('tour-spotlight');
+  spot.style.top = (rect.top - pad) + 'px';
+  spot.style.left = (rect.left - pad) + 'px';
+  spot.style.width = (rect.width + pad*2) + 'px';
+  spot.style.height = (rect.height + pad*2) + 'px';
+
+  // Position tooltip
+  const tt = document.getElementById('tour-tooltip');
+  const ttW = 300;
+  if (step.pos === 'right') {
+    tt.style.top = Math.max(10, rect.top) + 'px';
+    tt.style.left = (rect.right + 16) + 'px';
+    tt.style.right = 'auto';
+  } else if (step.pos === 'bottom') {
+    tt.style.top = (rect.bottom + 12) + 'px';
+    tt.style.left = Math.max(10, Math.min(rect.left, window.innerWidth - ttW - 20)) + 'px';
+    tt.style.right = 'auto';
+  } else if (step.pos === 'left') {
+    tt.style.top = Math.max(10, rect.top) + 'px';
+    tt.style.left = 'auto';
+    tt.style.right = (window.innerWidth - rect.left + 16) + 'px';
+  }
+
+  // Reset animation
+  tt.style.animation = 'none';
+  tt.offsetHeight;
+  tt.style.animation = '';
+}
+
+// Auto-start tour on first visit
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    if (!localStorage.getItem('fukuoka_tour_done')) {
+      const checkReady = setInterval(() => {
+        if (document.getElementById('loading').style.display === 'none') {
+          clearInterval(checkReady);
+          setTimeout(startTour, 600);
+        }
+      }, 500);
+    }
+  }, 1000);
+});
+
+// ===================== LANGUAGE SYSTEM =====================
+let currentLang = localStorage.getItem('fukuoka_lang') || 'en';
+
+const I18N = {
+  en: {
+    app_sub: 'Transportation & Infrastructure Network · OSM Data',
+    stat_total: 'Total Features', stat_visible: 'Visible Features',
+    stat_roads: 'Road Segments', stat_rail: 'Rail Features',
+    sec_basemap: 'Basemap', sec_search: 'Search Layer', sec_layers: 'Layers',
+    bm_dark: 'Dark', bm_osm: 'OSM', bm_sat: 'Satellite',
+    search_ph: 'Search feature name…',
+    btn_reset: '🏠 Reset', btn_full: '⛶ Full',
+    btn_measure: '📏 Measure', btn_analytics: '📊 Analytics',
+    btn_spatial: '🔍 Spatial', btn_heatmap: '🔥 Heatmap',
+    btn_access: '♿ Accessibility',
+    an_title: '📊 Data Analytics',
+    sq_hint: '💡 Click anywhere on the map to query nearby features within the radius.',
+    legend_title: 'Legend',
+    leg_motorway: 'Motorway', leg_primary: 'Primary', leg_secondary: 'Secondary',
+    leg_residential: 'Residential', leg_footway: 'Footway/Path',
+    leg_rail: 'Railway Rail', leg_subway: 'Subway',
+    leg_bus: 'Bus Stop', leg_station: 'Train Station', leg_ferry: 'Ferry Terminal',
+    loading: 'Loading…',
+    feat_badge_suffix: 'features visible',
+    coord_copy: '📋 Copy',
+  },
+  ja: {
+    app_sub: '交通・インフラネットワーク · OSM データ',
+    stat_total: '総フィーチャ数', stat_visible: '表示中',
+    stat_roads: '道路区間', stat_rail: '鉄道施設',
+    sec_basemap: 'ベースマップ', sec_search: 'レイヤー検索', sec_layers: 'レイヤー',
+    bm_dark: 'ダーク', bm_osm: 'OSM', bm_sat: '衛星',
+    search_ph: 'フィーチャ名を検索…',
+    btn_reset: '🏠 リセット', btn_full: '⛶ 全画面',
+    btn_measure: '📏 計測', btn_analytics: '📊 分析',
+    btn_spatial: '🔍 空間検索', btn_heatmap: '🔥 ヒートマップ',
+    btn_access: '♿ アクセス性',
+    an_title: '📊 データ分析',
+    sq_hint: '💡 マップ上の任意の場所をクリックして、半径内のフィーチャを検索します。',
+    legend_title: '凡例',
+    leg_motorway: '高速道路', leg_primary: '主要道路', leg_secondary: '二次道路',
+    leg_residential: '住宅道路', leg_footway: '歩道・小道',
+    leg_rail: '鉄道線路', leg_subway: '地下鉄',
+    leg_bus: 'バス停', leg_station: '駅', leg_ferry: 'フェリーターミナル',
+    loading: '読み込み中…',
+    feat_badge_suffix: '件表示中',
+    coord_copy: '📋 コピー',
+  }
+};
+
+function applyLang(lang) {
+  currentLang = lang;
+  const dict = I18N[lang] || I18N.en;
+  // Text content
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+  // Placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key]) el.placeholder = dict[key];
+  });
+  // Update flag & label
+  document.getElementById('lang-flag').textContent = lang === 'ja' ? '🇬🇧' : '🇯🇵';
+  document.getElementById('lang-label').textContent = lang === 'ja' ? 'EN' : 'JP';
+  // Update coord copy button
+  const copyBtn = document.querySelector('.coord-copy');
+  if (copyBtn) copyBtn.textContent = dict.coord_copy;
+  localStorage.setItem('fukuoka_lang', lang);
+}
+
+function toggleLang() {
+  applyLang(currentLang === 'en' ? 'ja' : 'en');
+}
+
+// Apply saved language on load
+if (currentLang === 'ja') {
+  window.addEventListener('DOMContentLoaded', () => applyLang('ja'));
+}
+</script>
 </body>
 </html>
